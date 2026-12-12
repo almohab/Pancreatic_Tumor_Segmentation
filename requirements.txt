@@ -1,0 +1,14 @@
+# Tested with Python 3.10-3.13
+torch>=2.1
+monai==1.5.2
+nibabel>=5.0
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+pyyaml>=6.0
+matplotlib>=3.7
+tabulate>=0.9
+psutil>=5.9
+fvcore>=0.1.5     # optional, FLOP counts
+nnunetv2>=2.5     # nnU-Net baseline only
+pytest>=7          # unit tests

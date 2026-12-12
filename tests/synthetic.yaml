@@ -1,0 +1,6 @@
+paths: {msd_root: tests/synthetic/Task07_Pancreas, prep_dir: tests/synthetic/prep, runs_dir: tests/synthetic/runs, results_dir: tests/synthetic/results}
+split: {seed: 1, test_fraction: 0.2, val_fraction: 0.1, stratify: tumor_volume_tertile}
+preprocessing: {target_spacing: null, intensity: foreground_percentiles}
+training: {patch: [32, 32, 16], batch_size: 2, epochs: 3, iters_per_epoch: 3, optimizer: sgd, lr: 0.01, momentum: 0.99, nesterov: true, weight_decay: 3.0e-5, lr_schedule: poly, amp: true, num_workers: 0, p_fg: 0.33, p_tumor: 0.5, val_every: 1, seed: 1, grad_clip: 12.0}
+augmentation: {p_affine: 0.2, rot_deg: 15, scale: [0.85, 1.25], p_noise: 0.1, p_blur: 0.1, p_brightness: 0.15, p_gamma: 0.3, p_flip: 0.5}
+inference: {overlap: 0.5, tta: false}

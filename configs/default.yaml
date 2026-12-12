@@ -1,0 +1,50 @@
+# Default experimental configuration (Kaggle / Colab, one 16 GB GPU).
+# Every value here is reported in the manuscript (Tables II and III).
+paths:
+  msd_root: data/Task07_Pancreas          # extracted official archive
+  prep_dir: data/preprocessed
+  runs_dir: runs
+  results_dir: results
+
+split:
+  seed: 2025
+  test_fraction: 0.20        # patient-level hold-out test set
+  val_fraction: 0.10         # of all labelled cases, taken from the non-test part
+  stratify: tumor_volume_tertile
+
+preprocessing:
+  target_spacing: null       # null -> median spacing of the training split (x, y, z) mm
+  intensity: foreground_percentiles   # clip to [p0.5, p99.5] of pancreas voxels, then z-score
+
+training:
+  patch: [160, 160, 48]      # x, y, z voxels
+  batch_size: 2
+  epochs: 250                # = nnU-Net baseline budget (nnUNetTrainer_250epochs)
+  iters_per_epoch: 250
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.99
+  nesterov: true
+  weight_decay: 3.0e-5
+  lr_schedule: poly          # lr * (1 - epoch/epochs)^0.9
+  amp: true
+  num_workers: 4
+  p_fg: 0.33                 # patches centred on pancreas
+  p_tumor: 0.5               # ... of which centred on tumor
+  val_every: 25              # full sliding-window validation (overlap 0.25) every N epochs
+  seed: 2025
+  grad_clip: 12.0
+
+augmentation:
+  p_affine: 0.2
+  rot_deg: 15                # in-plane rotation
+  scale: [0.85, 1.25]
+  p_noise: 0.1
+  p_blur: 0.1
+  p_brightness: 0.15
+  p_gamma: 0.3
+  p_flip: 0.5
+
+inference:
+  overlap: 0.5
+  tta: false                 # true: 4 in-plane flips; also writes an uncertainty map
