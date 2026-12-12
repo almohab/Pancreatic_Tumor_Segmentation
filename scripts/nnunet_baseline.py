@@ -62,6 +62,18 @@ def prepare():
             dst.parent.mkdir(exist_ok=True)
             if src.exists():
                 shutil.move(src, dst)
+    # cases in neither train nor val (e.g. duplicates removed from val/test by
+    # 02b_resolve_duplicates.py) are moved out so nnU-Net never trains on them
+    keep = set(SPLITS["train"]) | set(SPLITS["val"])
+    for lab in list((raw / "labelsTr").glob("*.nii.gz")):
+        cid = lab.name[:-7]
+        if cid not in keep:
+            ex = raw / "excluded"
+            ex.mkdir(exist_ok=True)
+            shutil.move(lab, ex / lab.name)
+            img = raw / "imagesTr" / f"{cid}_0000.nii.gz"
+            if img.exists():
+                shutil.move(img, ex / img.name)
     dj = json.load(open(raw / "dataset.json"))
     dj["numTraining"] = len(list((raw / "labelsTr").glob("*.nii.gz")))
     json.dump(dj, open(raw / "dataset.json", "w"), indent=2)
