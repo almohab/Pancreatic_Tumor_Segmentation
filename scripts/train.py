@@ -113,6 +113,8 @@ def main():
         lw.writerow(["epoch", "lr", "train_loss", "val_dice_pancreas", "val_dice_tumor", "epoch_s", "peak_mem_gb"])
     session_t0 = time.time()
     for ep in range(start_epoch, tc["epochs"]):
+        if hasattr(loss_fn, "set_epoch"):
+            loss_fn.set_epoch(ep)
         lr = tc["lr"] * (1 - ep / tc["epochs"]) ** 0.9
         for g in opt.param_groups:
             g["lr"] = lr

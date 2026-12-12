@@ -51,9 +51,14 @@ class SegLoss(torch.nn.Module):
         super().__init__()
         self.head = head
         v = dict(cond=True, cond_loss="tversky", marginal_tumor=True, alpha=0.3, beta=0.7,
-                 lambda_m=1.0, lambda_c=1.0, dilate=(7, 7, 3))
+                 lambda_m=1.0, lambda_c=1.0, dilate=(7, 7, 3), warmup_epochs=0)
         v.update(variant or {})
         self.v = v
+        self.epoch = 0
+
+    def set_epoch(self, epoch):
+        """Curriculum for the conditional term (only used when warmup_epochs > 0)."""
+        self.epoch = epoch
 
     def single(self, logits, y):
         """logits (B,C,...), y (B,1,...) uint8/long label map {0,1,2}."""
@@ -82,7 +87,8 @@ class SegLoss(torch.nn.Module):
                 M = dilate(W, tuple(v["dilate"])) if v["dilate"] else W
                 cl = (tversky(pt_cond, T, v["alpha"], v["beta"], M) if v["cond_loss"] == "tversky"
                       else soft_dice(pt_cond, T, M))
-                loss = loss + v["lambda_c"] * (masked_bce_logits(t, T, M) + cl)
+                lam_c = v["lambda_c"] * (min(1.0, self.epoch / v["warmup_epochs"]) if v["warmup_epochs"] else 1.0)
+                loss = loss + lam_c * (masked_bce_logits(t, T, M) + cl)
             else:  # no conditional term: supervise the marginal tumor probability only
                 loss = loss + F.binary_cross_entropy(pt.clamp(1e-6, 1 - 1e-6), T)
                 if not v["marginal_tumor"]:
@@ -111,6 +117,10 @@ VARIANTS = {
     "PGSeg":             dict(model="resunet", head="gated", variant=dict()),
     "A4_cond_dice":      dict(model="resunet", head="gated", variant=dict(cond_loss="dice")),
     "A5_no_marginal":    dict(model="resunet", head="gated", variant=dict(marginal_tumor=False)),
+    # Post-hoc refinement (declared 11 Dec 2026 21:30 WIB, after the PGSeg test result was known; selected on
+    # the validation set only): rebalance the conditional tumor term against the pancreas term.
+    "PGSeg_lc05":        dict(model="resunet", head="gated", variant=dict(lambda_c=0.5)),
+    "PGSeg_warmup":      dict(model="resunet", head="gated", variant=dict(warmup_epochs=50)),
     "unet3d":            dict(model="unet3d", head="softmax3", variant=None),
     "vnet":              dict(model="vnet", head="softmax3", variant=None),
     "attention_unet":    dict(model="attention_unet", head="softmax3", variant=None),
