@@ -68,8 +68,8 @@ and after it.
 
 ## Results (test set, n = 56 patients)
 
-Mean with bootstrap 95 % CI; paired Wilcoxon signed-rank tests against PG-Seg+, Holm-corrected over all
-comparisons and metrics (`results/tables_PGSegPlus/statistical_comparison.md`). No post-processing, no
+Mean with bootstrap 95 % CI; paired Wilcoxon signed-rank tests against PG-Seg+, Holm-corrected within each
+metric over the eleven comparisons (`results/tables_PGSegPlus/statistical_comparison.md`). No post-processing, no
 test-time augmentation. Tumor HD95 is the mean over patients with a non-empty tumor prediction; patients without any predicted tumor are excluded from HD95 (nnU-Net 1, V-Net 3, all other methods 0) and counted as missed in lesion sensitivity.
 
 | Method | Tumor DSC % [95% CI] | Holm p vs PG-Seg+ | Pancreas DSC % [95% CI] | Holm p vs PG-Seg+ | Tumor HD95 mm | Lesion sens. % |
