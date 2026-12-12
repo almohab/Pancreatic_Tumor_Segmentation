@@ -23,7 +23,7 @@ os.environ.setdefault("nnUNet_raw", str(ROOT / "data/nnUNet_raw"))
 os.environ.setdefault("nnUNet_preprocessed", str(ROOT / "data/nnUNet_preprocessed"))
 os.environ.setdefault("nnUNet_results", str(ROOT / "runs/nnUNet_results"))
 DS = "Dataset007_Pancreas"
-EPOCHS = int(os.environ.get("NNUNET_EPOCHS", "250"))
+EPOCHS = int(os.environ.get("NNUNET_EPOCHS", "150"))
 TRAINER = os.environ.get("NNUNET_TRAINER", f"nnUNetTrainer_{EPOCHS}ep")
 MSD = Path(os.environ.get("PANCSEG_MSD", ROOT / "data/Task07_Pancreas"))
 SPLITS = json.load(open(os.environ.get("PANCSEG_SPLITS", ROOT / "results/splits.json")))
@@ -35,14 +35,18 @@ def ensure_trainer():
     import nnunetv2
     d = Path(nnunetv2.__file__).parent / "training/nnUNetTrainer/variants/training_length"
     f = d / f"nnUNetTrainer_{EPOCHS}ep.py"
-    if not f.exists():
-        f.write_text(
-            "import torch\n"
-            "from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer\n\n\n"
-            f"class nnUNetTrainer_{EPOCHS}ep(nnUNetTrainer):\n"
-            "    def __init__(self, *args, **kwargs):\n"
-            "        super().__init__(*args, **kwargs)\n"
-            f"        self.num_epochs = {EPOCHS}\n")
+    # nnU-Net >= 2.6 rebuilds the trainer from inspect.signature(__init__) + locals(), so the subclass must
+    # repeat the exact base signature (as nnU-Net's own nnUNetTrainer_Xepochs variants do); *args/**kwargs
+    # raises KeyError: 'args'. Only num_epochs and save_every differ from nnUNetTrainer.
+    f.write_text(
+        "import torch\n"
+        "from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer\n\n\n"
+        f"class nnUNetTrainer_{EPOCHS}ep(nnUNetTrainer):\n"
+        "    def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,\n"
+        "                 device: torch.device = torch.device(\"cuda\")):\n"
+        "        super().__init__(plans, configuration, fold, dataset_json, device)\n"
+        f"        self.num_epochs = {EPOCHS}\n"
+        "        self.save_every = 5\n")
 
 
 def sh(*cmd):
