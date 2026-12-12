@@ -1,0 +1,13 @@
+{
+ "method": "nnUNet",
+ "params_M": 30.704303,
+ "GFLOPs_per_patch": 539.26057024,
+ "patch": [
+  40,
+  224,
+  224
+ ],
+ "batch": 2,
+ "epochs_logged": 150,
+ "train_h": 9.941372222222222
+}

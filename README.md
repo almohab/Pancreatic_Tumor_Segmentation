@@ -9,8 +9,8 @@ Everything reported in the accompanying manuscript was produced by the code in t
 Kaggle (2 x NVIDIA T4, 16 GB each). Every Kaggle notebook is reproduced byte-for-byte in
 [`kaggle/`](kaggle/) and checked by SHA-256 against the executed version.
 
-> Status (12 Dec 2026): all baselines and ablations are trained and evaluated; the pre-registered PG-Seg
-> refinement run and the final statistics notebook are in progress. Final tables are added to `results/`.
+> Status (13 Dec 2026): all experiments are complete; final tables, per-patient metrics and figures are in
+> [`results/`](results/).
 
 ## Method in one paragraph
 
@@ -66,24 +66,48 @@ best-checkpoint validation DSC is reported as PG-Seg+, always next to the origin
 post hoc. The code change is in its own commit; loss values of all earlier variants are bit-identical before
 and after it.
 
-## Results so far (test set, n = 56; mean DSC)
+## Results (test set, n = 56 patients)
 
-| Method | Tumor DSC | Pancreas DSC |
-|---|---|---|
-| nnU-Net (150 epochs) | 0.497 | 0.836 |
-| 3D U-Net | 0.433 | 0.798 |
-| A2 gated, marginal only | 0.431 | 0.781 |
-| A0 softmax (PG-Seg backbone) | 0.427 | 0.809 |
-| A1 independent regions | 0.422 | 0.781 |
-| A4 conditional Dice | 0.419 | 0.773 |
-| A5 no marginal tumor term | 0.402 | 0.776 |
-| PG-Seg (pre-specified) | 0.390 | 0.756 |
-| Attention U-Net | 0.318 | 0.725 |
-| V-Net | 0.288 | 0.714 |
+Mean with bootstrap 95 % CI; paired Wilcoxon signed-rank tests against PG-Seg+, Holm-corrected over all
+comparisons and metrics (`results/tables_PGSegPlus/statistical_comparison.md`). No post-processing, no
+test-time augmentation. Tumor HD95 is the mean over patients with a non-empty tumor prediction; patients without any predicted tumor are excluded from HD95 (nnU-Net 1, V-Net 3, all other methods 0) and counted as missed in lesion sensitivity.
 
-Confidence intervals, HD95/ASSD, paired tests, tumor-size strata and the PG-Seg refinement are added to
-`results/` when the final evaluation notebook has run. PG-Seg with 4-flip test-time augmentation (inference
-only) reaches 0.429 / 0.774; it is reported separately because the other methods are evaluated without TTA.
+| Method | Tumor DSC % [95% CI] | Holm p vs PG-Seg+ | Pancreas DSC % [95% CI] | Holm p vs PG-Seg+ | Tumor HD95 mm | Lesion sens. % |
+|---|---|---|---|---|---|---|
+| nnU-Net (150 epochs) | 49.7 [42.2, 57.1] | <0.001 | 83.6 [81.8, 85.2] | <0.001 | 31.2 | 83.9 |
+| 3D U-Net | 43.3 [35.6, 50.9] | 1.000 | 79.8 [77.6, 81.7] | 0.007 | 64.7 | 83.9 |
+| A0 softmax (PG-Seg backbone) | 42.7 [35.2, 50.2] | 1.000 | 80.9 [79.0, 82.6] | <0.001 | 66.8 | 80.4 |
+| A2 gated, marginal loss only | 43.1 [35.8, 50.3] | 0.205 | 78.1 [75.5, 80.5] | 0.093 | 85.3 | 82.1 |
+| A1 independent regions | 42.2 [35.0, 49.4] | 0.720 | 78.1 [75.5, 80.4] | 0.013 | 79.0 | 87.5 |
+| A4 conditional Dice | 41.9 [33.8, 50.1] | 0.746 | 77.3 [75.3, 79.2] | 0.576 | 79.2 | 78.6 |
+| A5 no marginal tumor term | 40.2 [32.8, 47.4] | 1.000 | 77.6 [75.2, 79.7] | 0.576 | 96.5 | 78.6 |
+| **PG-Seg+** (post hoc, `PGSeg_warmup`) | 39.5 [32.6, 46.5] | ref. | 77.3 [75.1, 79.3] | ref. | 88.1 | 82.1 |
+| PG-Seg (pre-specified) | 39.0 [31.9, 46.3] | 1.000 | 75.6 [73.3, 77.8] | 0.032 | 99.1 | 82.1 |
+| `PGSeg_lc05` (not selected) | 37.7 [30.2, 45.3] | 1.000 | 75.9 [73.3, 78.5] | 0.576 | 94.6 | 80.4 |
+| Attention U-Net | 31.8 [25.0, 38.8] | 0.172 | 72.5 [69.7, 75.2] | 0.002 | 74.9 | 71.4 |
+| V-Net | 28.8 [21.7, 36.3] | 0.054 | 71.4 [68.0, 74.5] | 0.001 | 59.7 | 62.5 |
+
+Main findings
+
+* **nnU-Net is clearly the best method** under the identical 37,500-iteration budget and is significantly
+  better than PG-Seg+ on every metric (Holm p < 0.001 for tumor and pancreas DSC and HD95).
+* The middle group (3D U-Net, A0 softmax, A1, A2, A4, A5, PG-Seg+) is **statistically indistinguishable for
+  tumor DSC** (all Holm p ≥ 0.2). PG-Seg+ has significantly lower pancreas DSC than A0, A1 and the 3D U-Net and
+  significantly higher than V-Net and Attention U-Net.
+* The **pre-registered refinement** selected `PGSeg_warmup` on validation (best-checkpoint mean validation DSC
+  0.604 vs 0.581). It improves the pre-specified PG-Seg only marginally: tumor DSC 39.5 vs 39.0 (Holm p = 1.0) and
+  pancreas DSC 77.3 vs 75.6 (Holm p = 0.032).
+* Gated models produce more false-positive tumor components (2.8 per patient for PG-Seg+ vs 0.7 for nnU-Net)
+  and therefore large boundary errors; tumor DSC is lowest for tumors < 20 mm for every method
+  (`results/tables_PGSegPlus/by_tumor_size.md`).
+* PG-Seg with 4-flip test-time augmentation (inference only, `results/metrics/PGSeg_tta_*`) reaches tumor 42.9
+  / pancreas 77.4; reported separately because all other methods are evaluated without TTA.
+
+`results/` contents: `metrics/` per-patient metrics and summaries for every method; `tables_PGSegPlus/`,
+`tables_PGSeg/`, `tables_vs_nnUNet/` comparison, ablation, tumor-size and statistical tables with each method
+as reference; `tables/complexity.*` parameters, FLOPs, training time, inference time and memory;
+`pgplus_selection.json`; `splits.json` (de-duplicated patient split); `figures/` as produced by the final
+evaluation notebook.
 
 ## Repository layout
 

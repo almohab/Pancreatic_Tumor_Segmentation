@@ -147,3 +147,35 @@ Interim test ranking (tumor DSC): unet3d 0.433, A2 0.431, A0 0.427, A1 0.422, PG
   false-positive components (no connected-component post-processing is applied to any model).
 * Results transfer: the container cannot reach kaggle.com or storage.googleapis.com; text tables are read from the
   Kaggle log (final notebook prints every table); figures need pancseg_results.zip downloaded via Chrome (asked user).
+
+## 12 Dec 17:40 WIB: public code repository
+* https://github.com/almohab/Pancreatic_Tumor_Segmentation (public, MIT for code; MSD data not included).
+  5 commits: code as executed in pancseg-01-data -> leakage guard -> pre-registered PG-Seg refinement ->
+  nnU-Net trainer signature fix -> executed Kaggle notebooks (all 10 rebuilt from cells/, every cell verified
+  against the executed Kaggle versions by SHA-256), this log, README. Local clone: /home/claude/repo.
+* To do after the final evaluation: add results/ (tables, figures, per-case metrics), update README results,
+  and cite the repository URL in the manuscript (Data and code availability).
+* 17:47 WIB: user approved downloading pancseg_results.zip from pancseg-final-eval into Downloads; read-only access
+  to C:\Users\hadia\Downloads granted for this session (stage the zip from there).
+
+## 12 Dec 23:10 WIB: pre-registered refinement finished (pancseg-train-6, 22,075 s)
+* In-session code edit verified: losses.py 83dc63b7..., train.py bb502a77... (as pre-registered).
+* PGSeg_lc05: val ep150 0.763/0.400 (P/T); best_val_mean_dice 0.5813; TEST tumor 0.377, pancreas 0.759.
+* PGSeg_warmup: val ep150 0.773/0.435; best_val_mean_dice 0.6037; TEST tumor 0.395, pancreas 0.773.
+* Selection rule (validation only): PGSeg_warmup (0.6037 > 0.5813) = PG-Seg+. It improves on the pre-specified
+  PG-Seg (0.390/0.756) but remains below A0 (0.427/0.809), A2 (0.431/0.781), unet3d (0.433/0.798) and nnU-Net
+  (0.497/0.836) on the test set. Reported as such.
+* pancseg-final-eval version 2 launched with all 7 inputs.
+
+## 13 Dec: final evaluation complete (pancseg-final-eval version 3, session 381854297, 629.5 s, CPU)
+* Version 2 failed in complexity.py (KeyError 'PGSeg_lc05': the scripts are loaded from the 01-data code,
+  which predates the refinement). Version 3 inserts the same hash-checked refinement edit as cell 2; no
+  evaluation code changed. 13 complete prediction sets evaluated (nnUNet_tta incomplete: 12 h limit -> excluded).
+* pancreas_291 (exact duplicate of training case 290) excluded from test -> n = 56.
+* TEST means (tumor DSC / pancreas DSC, %): nnUNet 49.7/83.6 | unet3d 43.3/79.8 | A2 43.1/78.1 | PGSeg_tta 42.9/77.4
+  | A0 42.7/80.9 | A1 42.2/78.1 | A4 41.9/77.3 | A5 40.2/77.6 | PG-Seg+ (PGSeg_warmup) 39.5/77.3 | PGSeg 39.0/75.6
+  | PGSeg_lc05 37.7/75.9 | attention_unet 31.8/72.5 | vnet 28.8/71.4.
+* PG-Seg+ vs nnU-Net: tumor DSC -0.102 (Holm p 6.4e-4), pancreas DSC -0.063 (Holm p 1.2e-6). vs unet3d / A0 /
+  A1 / A2 / A4 / A5 / PGSeg: tumor DSC n.s. (Holm p >= 0.2). Pancreas DSC: lower than A0, A1, unet3d; higher than
+  PGSeg, vnet, attention_unet (Holm p < 0.05).
+* Results downloaded (pancseg_results.zip, 1,843,528 bytes, user-approved) and committed to results/ in the repo.

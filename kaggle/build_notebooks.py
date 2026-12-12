@@ -36,7 +36,7 @@ NOTEBOOKS = {
                                                    EX(["PGSeg_lc05", "PGSeg_warmup"]), C("predict_eval.py")]),
     "pancseg-final-eval": (CPU, ["pancseg-01-data", "pancseg-train-1", "pancseg-train-2", "pancseg-train-3",
                                  "pancseg-train-4", "pancseg-nnunet-train", "pancseg-train-6"],
-                           [SETUP, C("final_gather.py"), C("final_tables.py"), C("final_nnunet_complexity.py"),
+                           [SETUP, C("pgseg_refinement_edit.py"), C("final_gather.py"), C("final_tables.py"), C("final_nnunet_complexity.py"),
                             C("final_figures.py"), C("final_dump.py")]),
 }
 

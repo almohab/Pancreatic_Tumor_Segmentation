@@ -1,0 +1,8 @@
+{
+ "validation": {
+  "PGSeg_lc05": 0.5812517625777401,
+  "PGSeg_warmup": 0.603735776594172
+ },
+ "selected": "PGSeg_warmup",
+ "rule": "higher best-checkpoint mean validation DSC (27 cases)"
+}

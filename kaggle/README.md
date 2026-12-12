@@ -16,8 +16,8 @@ read-only input to the notebooks listed after it.
 | `pancseg-train-3` | 2×T4 | 01 | `unet3d`, `attention_unet` | 20,360 s | finished |
 | `pancseg-train-4` | 2×T4 | 01 | `vnet`, `A4_cond_dice` | 32,934 s | finished |
 | `pancseg-nnunet-train` (version 2) | 2×T4 | 01, 03, train-1 | nnU-Net (GPU 0, 150 epochs) in parallel with `A5_no_marginal` (GPU 1), then PG-Seg 4-flip TTA inference (GPU 1); nnU-Net test prediction without TTA (primary) and with TTA (supplementary) | 43,212 s (stopped at Kaggle's 12 h limit) | nnU-Net and A5 finished; nnU-Net-TTA prediction incomplete and not reported |
-| `pancseg-train-6` | 2×T4 | 01 | pre-registered post-hoc refinement `PGSeg_lc05`, `PGSeg_warmup` (cell 2 applies the code change and checks file hashes) | running | – |
-| `pancseg-final-eval` | CPU | all of the above | gathers per-case metrics, evaluates any complete prediction set without metrics, validation-only selection of PG-Seg+, comparison tables with paired tests, complexity, figures | – | preliminary run (without train-6) completed in 771 s |
+| `pancseg-train-6` | 2×T4 | 01 | pre-registered post-hoc refinement `PGSeg_lc05`, `PGSeg_warmup` (cell 2 applies the code change and checks file hashes) | 22,075 s | finished |
+| `pancseg-final-eval` (version 3) | CPU | all of the above | applies the refinement edit (so all variants are known to the scripts), gathers per-case metrics, evaluates any complete prediction set without metrics, validation-only selection of PG-Seg+, comparison tables with paired tests, complexity, figures, zip of `results/` | 630 s | produced `results/` in this repository |
 
 Notes
 
@@ -29,3 +29,4 @@ Notes
   install that downgraded NumPy); version 3 is the executed one.
 * A notebook `pancseg-train-5` (A5 alone) was drafted but never run; A5 was trained inside
   `pancseg-nnunet-train` instead, with the identical protocol.
+* `pancseg-final-eval` version 1 was a preliminary run without train-6 (771 s); version 2 failed in `complexity.py` (`KeyError: 'PGSeg_lc05'`) because the scripts came from the data notebook's code, which predates the refinement; version 3 adds the hash-checked refinement edit cell and is the executed final evaluation.
