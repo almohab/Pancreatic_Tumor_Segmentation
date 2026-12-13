@@ -152,7 +152,7 @@ Interim test ranking (tumor DSC): unet3d 0.433, A2 0.431, A0 0.427, A1 0.422, PG
 * https://github.com/almohab/Pancreatic_Tumor_Segmentation (public, MIT for code; MSD data not included).
   5 commits: code as executed in pancseg-01-data -> leakage guard -> pre-registered PG-Seg refinement ->
   nnU-Net trainer signature fix -> executed Kaggle notebooks (all 10 rebuilt from cells/, every cell verified
-  against the executed Kaggle versions by SHA-256), this log, README. Local clone: /home/claude/repo.
+  against the executed Kaggle versions by SHA-256), this log, README.
 * To do after the final evaluation: add results/ (tables, figures, per-case metrics), update README results,
   and cite the repository URL in the manuscript (Data and code availability).
 * 17:47 WIB: user approved downloading pancseg_results.zip from pancseg-final-eval into Downloads; read-only access
