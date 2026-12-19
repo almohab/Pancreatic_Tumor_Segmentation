@@ -32,7 +32,7 @@ and Dice on `P(T)` (`pancseg/losses.py`). All own models share one residual 3D U
 | **`PGSeg`** | gated | marginal + conditional (Tversky) | proposed (pre-specified) |
 | `A4_cond_dice` | gated | conditional Dice instead of Tversky | ablation |
 | `A5_no_marginal` | gated | without the marginal tumor Dice | ablation |
-| `PGSeg_lc05`, `PGSeg_warmup` | gated | conditional weight 0.5 / linear warm-up over 50 epochs | **post-hoc**, pre-registered refinement (see below) |
+| `PGSeg_lc05`, `PGSeg_warmup` | gated | conditional weight 0.5 / linear warm-up over 50 epochs | **post-hoc**, pre-declared refinement (see below) |
 
 ## Protocol (identical for every model)
 
@@ -56,7 +56,7 @@ and Dice on `P(T)` (`pancseg/losses.py`). All own models share one residual 3D U
 * **Statistics** (`scripts/compare.py`, `pancseg/stats.py`): bootstrap 95 % CIs (10,000 resamples), paired
   Wilcoxon signed-rank tests with Holm correction, rank-biserial effect sizes.
 
-### Pre-registered post-hoc refinement
+### Pre-declared post-hoc refinement
 
 The pre-specified PG-Seg under-performed several baselines on the test set. Before training anything else,
 two refinements and a validation-only selection rule were written down
@@ -94,7 +94,7 @@ Main findings
 * The middle group (3D U-Net, A0 softmax, A1, A2, A4, A5, PG-Seg+) is **statistically indistinguishable for
   tumor DSC** (all Holm p ≥ 0.2). PG-Seg+ has significantly lower pancreas DSC than A0, A1 and the 3D U-Net and
   significantly higher than V-Net and Attention U-Net.
-* The **pre-registered refinement** selected `PGSeg_warmup` on validation (best-checkpoint mean validation DSC
+* The **pre-declared refinement** selected `PGSeg_warmup` on validation (best-checkpoint mean validation DSC
   0.604 vs 0.581). It improves the pre-specified PG-Seg only marginally: tumor DSC 39.5 vs 39.0 (Holm p = 1.0) and
   pancreas DSC 77.3 vs 75.6 (Holm p = 0.032).
 * Gated models produce more false-positive tumor components (2.8 per patient for PG-Seg+ vs 0.7 for nnU-Net)
